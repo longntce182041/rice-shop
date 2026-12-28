@@ -1,0 +1,8 @@
+node_modules/
+FE/dist/
+BE/prisma/backups/
+BE/prisma/*.db-journal
+BE/prisma/*.db-wal
+BE/prisma/*.db-shm
+BE/prisma/test_*.db
+.DS_Store

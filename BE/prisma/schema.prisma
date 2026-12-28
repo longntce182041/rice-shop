@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  defaultPrice Float         @default(0) @map("default_price")
+  unit         String        @default("")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  invoiceItems InvoiceItem[]
+
+  @@map("products")
+}
+
+model Invoice {
+  id           Int           @id @default(autoincrement())
+  invoiceCode  String        @unique @map("invoice_code")
+  customerName String        @map("customer_name")
+  totalAmount  Float         @map("total_amount")
+  isPaid       Boolean       @default(false) @map("is_paid")
+  paidAt       DateTime?     @map("paid_at")
+  note         String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  items        InvoiceItem[]
+
+  @@index([customerName])
+  @@index([createdAt])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  invoiceId   Int      @map("invoice_id")
+  productId   Int?     @map("product_id")
+  productName String   @map("product_name")
+  quantity    Float
+  unitPrice   Float    @map("unit_price")
+  lineTotal   Float    @map("line_total")
+
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+  @@index([productId])
+  @@map("invoice_items")
+}
